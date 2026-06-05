@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tuk Tuk Coffee — Loyalty Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #0c0800;
+  --surface: #160e00;
+  --card:    #1e1400;
+  --border:  #3a2500;
+  --gold:    #d4922a;
+  --gold2:   #f0b84a;
+  --muted:   #7a5c30;
+  --faint:   #3a2a10;
+  --text:    #f0e0c0;
+  --sub:     #a07840;
+  --radius:  18px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{min-height:100%;background:var(--bg);}
+body{
+  font-family:'Outfit',sans-serif;
+  color:var(--text);
+  min-height:100vh;
+  padding:28px 16px 60px;
+  display:flex;flex-direction:column;align-items:center;
+  background:
+    radial-gradient(ellipse 80% 40% at 80% 0%, #d4922a12 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 10% 90%, #d4922a08 0%, transparent 60%),
+    var(--bg);
+}
+.inner{width:100%;max-width:400px;}
+
+/* Header */
+.app-header{text-align:center;margin-bottom:28px;}
+.app-header .icon{font-size:52px;display:block;margin-bottom:10px;animation:float 4s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+.app-header h1{font-family:'Cormorant Garamond',serif;font-size:38px;color:var(--gold);letter-spacing:1px;line-height:1;}
+.app-header p{font-size:13px;color:var(--muted);margin-top:6px;}
+
+/* Panel */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px 20px;margin-bottom:16px;}
+.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);margin-bottom:16px;}
+
+/* Stamps */
+.stamps-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;}
+.stamp{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--faint);display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--surface);}
+.stamp.filled{border-color:var(--gold);background:var(--faint);animation:pop .3s cubic-bezier(.175,.885,.32,1.275);}
+.stamp.filled::after{content:'☕';}
+.stamp.empty::after{content:'';display:block;width:9px;height:9px;border-radius:50%;background:var(--faint);}
+@keyframes pop{0%{transform:scale(.5);opacity:.3;}70%{transform:scale(1.2);}100%{transform:scale(1);opacity:1;}}
+
+/* Progress */
+.progress-row{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.progress-bar{flex:1;height:4px;background:var(--surface);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#c8700a,#f0b840);border-radius:2px;transition:width .5s ease;}
+.progress-text{font-size:12px;color:var(--sub);white-space:nowrap;font-weight:500;}
+
+/* Reward */
+.reward-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.reward-icon{font-size:30px;flex-shrink:0;}
+.reward-title{font-size:14px;font-weight:500;color:var(--gold);margin-bottom:3px;}
+.reward-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* Celebrate */
+.celebrate{display:none;background:var(--faint);border:1px solid var(--gold);border-radius:12px;padding:14px 16px;text-align:center;margin-bottom:16px;}
+.celebrate.show{display:block;animation:fadein .5s;}
+.celebrate p{font-size:14px;color:var(--gold);font-weight:500;}
+.celebrate small{display:block;font-size:12px;color:var(--sub);margin-top:4px;}
+@keyframes fadein{from{opacity:0;transform:translateY(8px);}to{opacity:1;}}
+
+/* Buttons */
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{width:100%;padding:14px;border-radius:12px;border:none;font-family:'Outfit',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .15s,transform .1s;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--gold);color:#0c0800;}
+.btn-primary:hover{background:var(--gold2);}
+.btn-ghost{background:var(--surface);color:var(--sub);border:1px solid var(--border);}
+
+/* Card footer */
+.card-footer{display:flex;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--faint);}
+.card-num{font-size:11px;color:var(--faint);letter-spacing:1px;}
+
+/* History */
+.history-list{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;}
+.history-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;}
+.h-icon{font-size:18px;flex-shrink:0;}
+.h-text{font-size:13px;color:var(--text);}
+.h-date{font-size:11px;color:var(--muted);margin-top:2px;}
+.empty-history{text-align:center;color:var(--muted);font-size:13px;padding:20px 0;}
+
+/* Owner link */
+.owner-link{text-align:center;margin-top:8px;}
+.owner-link button{background:none;border:none;color:var(--faint);font-size:12px;cursor:pointer;font-family:'Outfit',sans-serif;text-decoration:underline;}
+.owner-link button:hover{color:var(--muted);}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:#000000cc;z-index:1000;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:28px 24px;width:100%;max-width:320px;text-align:center;}
+.modal-box h3{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:22px;margin-bottom:6px;}
+.modal-box p{font-size:13px;color:var(--sub);margin-bottom:18px;}
+.inp{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;outline:none;transition:border-color .2s;}
+.inp:focus{border-color:var(--gold);}
+.inp::placeholder{color:var(--faint);}
+.msg{font-size:13px;padding:10px;border-radius:8px;margin-bottom:12px;display:none;}
+.msg.show{display:block;}
+.msg.error{background:#2a080880;color:#e06040;border:1px solid #4a1800;}
+.btn-row-modal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.pin-display{font-size:48px;font-family:'Cormorant Garamond',serif;color:var(--gold);letter-spacing:12px;background:var(--surface);border-radius:12px;padding:16px;border:1px solid var(--gold);margin-bottom:6px;}
+.pin-meta{font-size:12px;color:var(--muted);margin-bottom:4px;}
+.pin-note{font-size:11px;color:var(--faint);margin-bottom:16px;}
+</style>
+</head>
+<body>
+<div class="inner">
+
+  <!-- Header -->
+  <div class="app-header">
+    <span class="icon">🛺</span>
+    <h1>Tuk Tuk Coffee</h1>
+    <p>Your daily cup, on wheels</p>
+  </div>
+
+  <!-- Stamp card -->
+  <div class="panel">
+    <p class="label">Your loyalty card</p>
+    <div class="stamps-grid" id="stamp-grid"></div>
+    <div class="progress-row">
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <span class="progress-text" id="prog-text">0 / 9</span>
+    </div>
+    <div class="reward-box">
+      <span class="reward-icon">🎁</span>
+      <div>
+        <p class="reward-title">Free cappuccino</p>
+        <p class="reward-desc">Collect 9 stamps and your next coffee is on us — show this screen to redeem.</p>
+      </div>
+    </div>
+    <div class="celebrate" id="celebrate">
+      <p>🎉 Card complete! Free coffee time!</p>
+      <small>Show this screen at the tuk tuk to claim your free cappuccino.</small>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="requestStamp()">+ Add stamp</button>
+      <button class="btn btn-ghost" onclick="requestReset()">Reset card</button>
+    </div>
+    <div class="card-footer">
+      <span class="card-num" id="card-num"></span>
+      <span style="font-size:11px;color:var(--faint);">1 stamp per visit</span>
+    </div>
+  </div>
+
+  <!-- Stamp history -->
+  <div class="panel">
+    <p class="section-title">Stamp History</p>
+    <div class="history-list" id="history-list"></div>
+  </div>
+
+  <!-- How it works -->
+  <div class="panel">
+    <p class="section-title">How it works</p>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--faint);border:1px solid var(--gold);color:var(--gold);font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
+        <div><p style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;">Buy any coffee or toastie</p><p style="font-size:12px;color:var(--muted);">Every purchase at the tuk tuk earns you a stamp.</p></div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--faint);border:1px solid var(--gold);color:var(--gold);font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
+        <div><p style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;">Show your screen</p><p style="font-size:12px;color:var(--muted);">Open this page and show it when you order — we'll add your stamp.</p></div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--faint);border:1px solid var(--gold);color:var(--gold);font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
+        <div><p style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;">9 stamps = free cappuccino</p><p style="font-size:12px;color:var(--muted);">We'll reset your card and you enjoy a free coffee on us!</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="owner-link"><button onclick="openOwner()">🔑 Owner panel</button></div>
+</div>
+
+<!-- PIN Modal -->
+<div class="modal-overlay" id="pin-modal">
+  <div class="modal-box">
+    <p style="font-size:26px;margin-bottom:6px;">🔐</p>
+    <h3>Owner PIN</h3>
+    <p>Only the tuk tuk owner can add or reset stamps.</p>
+    <input class="inp" id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="Today's PIN" style="text-align:center;font-size:24px;letter-spacing:8px;"/>
+    <div id="pin-error" class="msg error"></div>
+    <div class="btn-row-modal">
+      <button class="btn btn-ghost" onclick="closePin()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitPin()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Owner Modal -->
+<div class="modal-overlay" id="owner-modal">
+  <div class="modal-box">
+    <p style="font-size:26px;margin-bottom:6px;">🔑</p>
+    <h3>Owner Panel</h3>
+    <div id="owner-login">
+      <p>Enter your master password to see today's PIN.</p>
+      <input class="inp" id="master-input" type="password" placeholder="Master password" style="text-align:center;"/>
+      <div id="master-error" class="msg error"></div>
+      <div class="btn-row-modal">
+        <button class="btn btn-ghost" onclick="closeOwner()">Close</button>
+        <button class="btn btn-primary" onclick="submitMaster()">Unlock</button>
+      </div>
+    </div>
+    <div id="owner-pin-reveal" style="display:none;">
+      <p style="margin-bottom:12px;">Today's stamp PIN:</p>
+      <div class="pin-display" id="pin-value"></div>
+      <p class="pin-meta" id="pin-date"></p>
+      <p class="pin-note">Changes automatically at midnight</p>
+      <button class="btn btn-ghost" onclick="closeOwner()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TOTAL          = 9;
+  const MASTER_PASS    = 'Janhendrik34#';
+  const SECRET_SEED    = 'TukTukCoffee_x9z';
+
+  let pinAction   = null;
+  let pinAttempts = 0;
+  let pinLocked   = false;
+
+  // ── Daily PIN ──────────────────────────────────────────────────
+  async function getDailyPin() {
+    const d = new Date();
+    const dateStr = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SECRET_SEED + dateStr));
+    const arr = Array.from(new Uint8Array(buf));
+    return String(1000 + ((arr[0]*256 + arr[1]) % 9000));
+  }
+
+  // ── Storage ────────────────────────────────────────────────────
+  function getData() {
+    try { return JSON.parse(localStorage.getItem('ttuktuk_data')) || { stamps:0, history:[], cardNum:null }; }
+    catch { return { stamps:0, history:[], cardNum:null }; }
+  }
+
+  function saveData(d) {
+    localStorage.setItem('ttuktuk_data', JSON.stringify(d));
+  }
+
+  // ── Render ─────────────────────────────────────────────────────
+  function render() {
+    const data  = getData();
+    const count = data.stamps;
+
+    // Card number
+    if (!data.cardNum) { data.cardNum = 'TTC-' + Math.floor(10000 + Math.random() * 90000); saveData(data); }
+    document.getElementById('card-num').textContent = data.cardNum;
+
+    // Stamps
+    const grid = document.getElementById('stamp-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < TOTAL; i++) {
+      const s = document.createElement('div');
+      s.className = 'stamp ' + (i < count ? 'filled' : 'empty');
+      grid.appendChild(s);
+    }
+
+    // Progress
+    document.getElementById('prog-fill').style.width = (count / TOTAL * 100) + '%';
+    document.getElementById('prog-text').textContent  = count + ' / ' + TOTAL;
+    document.getElementById('celebrate').classList.toggle('show', count >= TOTAL);
+
+    // History
+    const list = document.getElementById('history-list');
+    const hist = data.history || [];
+    if (hist.length === 0) {
+      list.innerHTML = '<p class="empty-history">No stamps yet — go grab a coffee! ☕</p>';
+    } else {
+      list.innerHTML = [...hist].reverse().map(h => `
+        <div class="history-item">
+          <span class="h-icon">${h.type === 'reset' ? '🔄' : '☕'}</span>
+          <div>
+            <p class="h-text">${h.type === 'reset' ? 'Card reset — free coffee redeemed!' : 'Stamp added (stamp #' + h.num + ')'}</p>
+            <p class="h-date">${h.date}</p>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  // ── PIN flow ───────────────────────────────────────────────────
+  function requestStamp() {
+    const data = getData();
+    if (data.stamps < TOTAL) openPin('stamp');
+  }
+
+  function requestReset() { openPin('reset'); }
+
+  function openPin(action) {
+    if (pinLocked) { alert('Too many wrong attempts. Please wait 30 seconds.'); return; }
+    pinAction = action;
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-error').className = 'msg error';
+    document.getElementById('pin-modal').classList.add('open');
+    setTimeout(() => document.getElementById('pin-input').focus(), 80);
+  }
+
+  function closePin() { document.getElementById('pin-modal').classList.remove('open'); }
+
+  async function submitPin() {
+    const entered = document.getElementById('pin-input').value.trim();
+    const daily   = await getDailyPin();
+    const errEl   = document.getElementById('pin-error');
+
+    if (entered === daily) {
+      pinAttempts = 0;
+      closePin();
+      const data    = getData();
+      const dateStr = new Date().toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+      if (pinAction === 'stamp') {
+        data.stamps++;
+        data.history.push({ type:'stamp', num: data.stamps, date: dateStr });
+      } else {
+        data.stamps = 0;
+        data.history.push({ type:'reset', date: dateStr });
+      }
+      saveData(data);
+      render();
+    } else {
+      pinAttempts++;
+      if (pinAttempts >= 3) {
+        pinLocked = true;
+        closePin();
+        alert('Too many incorrect attempts. Locked for 30 seconds.');
+        setTimeout(() => { pinLocked = false; pinAttempts = 0; }, 30000);
+      } else {
+        errEl.textContent = 'Wrong PIN — ' + (3 - pinAttempts) + ' attempt(s) left.';
+        errEl.className = 'msg error show';
+        document.getElementById('pin-input').value = '';
+        document.getElementById('pin-input').focus();
+      }
+    }
+  }
+
+  // ── Owner panel ────────────────────────────────────────────────
+  function openOwner() {
+    document.getElementById('master-input').value = '';
+    document.getElementById('master-error').className = 'msg error';
+    document.getElementById('owner-login').style.display   = 'block';
+    document.getElementById('owner-pin-reveal').style.display = 'none';
+    document.getElementById('owner-modal').classList.add('open');
+    setTimeout(() => document.getElementById('master-input').focus(), 80);
+  }
+
+  function closeOwner() { document.getElementById('owner-modal').classList.remove('open'); }
+
+  async function submitMaster() {
+    const entered = document.getElementById('master-input').value;
+    if (entered === MASTER_PASS) {
+      const pin = await getDailyPin();
+      const d   = new Date();
+      document.getElementById('pin-value').textContent = pin;
+      document.getElementById('pin-date').textContent  = d.toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      document.getElementById('owner-login').style.display      = 'none';
+      document.getElementById('owner-pin-reveal').style.display = 'block';
+    } else {
+      const err = document.getElementById('master-error');
+      err.textContent = 'Incorrect master password.';
+      err.className = 'msg error show';
+      document.getElementById('master-input').value = '';
+      document.getElementById('master-input').focus();
+    }
+  }
+
+  // ── Keyboard ───────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('pin-modal').classList.contains('open')) {
+      if (e.key === 'Enter') submitPin();
+      if (e.key === 'Escape') closePin();
+    }
+    if (document.getElementById('owner-modal').classList.contains('open')) {
+      if (e.key === 'Enter' && document.getElementById('owner-login').style.display !== 'none') submitMaster();
+      if (e.key === 'Escape') closeOwner();
+    }
+  });
+
+  // ── Boot ───────────────────────────────────────────────────────
+  render();
+</script>
+</body>
+</html>
